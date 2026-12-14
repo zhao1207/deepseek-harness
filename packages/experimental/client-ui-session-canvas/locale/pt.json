@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Session canvas",
+    "description": "Show live session windows by workspace and deliver the last assistant response to another session."
+  }
+}

@@ -1,0 +1,171 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 768px;
+  height: 100%;
+  padding: 16px 20px 24px;
+  overflow: auto;
+  box-sizing: border-box;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, CanvasText 6%, Canvas);
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.groupLabel {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.windows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.empty {
+  margin: 48px auto;
+  text-align: center;
+  opacity: 0.7;
+}
+
+.window {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid color-mix(in srgb, CanvasText 12%, Canvas);
+  border-radius: 10px;
+  background: Canvas;
+  overflow: hidden;
+}
+
+.window[data-source='true'] {
+  outline: 2px solid color-mix(in srgb, Highlight 70%, transparent);
+}
+
+.window[data-pickable='true'] {
+  cursor: pointer;
+}
+
+.window[data-pickable='true']:hover {
+  border-color: color-mix(in srgb, Highlight 50%, CanvasText);
+}
+
+.chrome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid color-mix(in srgb, CanvasText 10%, Canvas);
+}
+
+.titleButton {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.titleButton:hover {
+  text-decoration: underline;
+}
+
+.status {
+  flex: none;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 10px 8px;
+}
+
+.body {
+  max-height: 240px;
+  overflow: auto;
+  min-height: 120px;
+}
+
+/* Hide composer / hero chrome inside canvas windows so delivery stays intentional. */
+.body :global([data-conversation-region='composer']),
+.body :global([data-composer-seat]),
+.body :global([data-slot='conversation.hero']),
+.body :global([data-slot='conversation.hero.frame'] > :not([data-conversation-scroll])) {
+  display: none !important;
+}
+
+.body :global([data-conversation-scroll]) {
+  max-height: 240px;
+}
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, CanvasText 5%, Canvas);
+}
+
+.confirmTitle {
+  margin: 0;
+  font-weight: 600;
+}
+
+.confirmBody {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.confirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

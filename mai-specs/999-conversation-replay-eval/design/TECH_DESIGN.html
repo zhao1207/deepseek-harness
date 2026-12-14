@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN" data-generated-by="my-render-design-html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>会话画布技术方案</title>
+  <link rel="stylesheet" href="../../_design/review-base.css">
+  <link rel="stylesheet" href="../../_design/project-theme.css">
+  <script defer src="../../_design/review-runtime.js"></script>
+</head>
+<body data-layout="sidebar">
+  <header class="doc-topbar">
+    <div class="brand-id">
+      <span>DeepSeek Harness · 技术方案审阅</span>
+    </div>
+    <div class="topbar-right">
+      <nav class="doc-nav" data-toc aria-label="章节导航"></nav>
+    </div>
+  </header>
+  <div class="doc-shell">
+    <main id="main-content">
+      <section class="hero" aria-labelledby="doc-title">
+        <div>
+          <h1 id="doc-title">会话画布</h1>
+          <p class="hero-lead">安装实验性 Client 插件后，在 Web 主区域按工作区并列观察会话，并把带来源前缀的最后响应以 queue 方式交给另一个会话。</p>
+        </div>
+        <figure class="hero-graphic">
+          <div class="svg-stage">
+            <svg viewBox="0 0 420 220" role="img" aria-label="画布插件连接侧栏、多窗口与会话投递">
+              <rect x="16" y="24" width="72" height="172" rx="8" fill="var(--doc-surface-muted)" stroke="var(--doc-border-strong)"/>
+              <text x="52" y="48" text-anchor="middle" fill="var(--doc-text)" font-size="12">侧栏</text>
+              <rect x="28" y="64" width="48" height="22" rx="4" fill="var(--doc-brand)" opacity="0.2" stroke="var(--doc-brand)"/>
+              <text x="52" y="79" text-anchor="middle" fill="var(--doc-text)" font-size="11">画布</text>
+              <rect x="116" y="24" width="280" height="172" rx="8" fill="var(--doc-surface)" stroke="var(--doc-border-strong)"/>
+              <text x="256" y="48" text-anchor="middle" fill="var(--doc-text)" font-size="12">主区域画布</text>
+              <rect x="136" y="64" width="110" height="108" rx="6" fill="var(--doc-bg)" stroke="var(--doc-brand)"/>
+              <text x="191" y="88" text-anchor="middle" fill="var(--doc-text)" font-size="11">来源窗口</text>
+              <rect x="266" y="64" width="110" height="108" rx="6" fill="var(--doc-bg)" stroke="var(--doc-border-strong)"/>
+              <text x="321" y="88" text-anchor="middle" fill="var(--doc-text)" font-size="11">目标窗口</text>
+              <path d="M246 120 H266" stroke="var(--doc-brand)" stroke-width="2" marker-end="url(#arrow)"/>
+              <text x="256" y="112" text-anchor="middle" fill="var(--doc-text-secondary)" font-size="10">queue</text>
+              <defs>
+                <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                  <path d="M0,0 L6,3 L0,6 Z" fill="var(--doc-brand)"/>
+                </marker>
+              </defs>
+            </svg>
+          </div>
+          <figcaption>侧栏进入画布；窗口嵌入对话；投递走 session.prompt(queue)</figcaption>
+        </figure>
+      </section>
+      <div class="sections-flow">
+        <section id="principles">
+          <h2><span data-icon="architecture" aria-hidden="true"></span>设计原则与整体架构</h2>
+          <ul>
+            <li>只做浏览器 UI 插件，不新增 Host Remote 或 Session 格式版本。</li>
+            <li>复用面板切换、会话 retain、embedded conversation、queue 投递。</li>
+            <li>不 import `ui-workspace` 内部模块；投影规则对齐侧栏并自测对照。</li>
+          </ul>
+          <figure class="diagram-card" data-diagram>
+            <div class="diagram-output" tabindex="0" hidden></div>
+            <figcaption>模块依赖：面板 → 投影 → 窗口 → 已有 sessions / conversation</figcaption>
+            <details><summary>查看图源</summary><pre data-mermaid>flowchart TB
+  Panellist[sidebar.panellist] --> Layout[layout.selectPanel]
+  Layout --> Page[CanvasPage]
+  Page --> Groups[projectCanvasGroups]
+  Groups --> Win[SessionWindow]
+  Win --> Retain[sessions.retain]
+  Win --> Conv[conversation.content]
+  Page -->|prompt queue| Prompt[session.prompt]
+  Page -->|open title| UiWs[uiWorkspace.openSession]
+</pre></details>
+          </figure>
+        </section>
+
+        <section id="data">
+          <h2><span data-icon="database" aria-hidden="true"></span>数据结构</h2>
+          <p>无新持久化表。浏览器投递态与 retain 映射如下。</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>字段</th><th>类型</th><th>含义</th></tr></thead>
+              <tbody>
+                <tr><td>phase</td><td>idle / picking / confirm / delivering / failed</td><td>投递交互</td></tr>
+                <tr><td>sourceId / targetId</td><td>SessionId?</td><td>来源与目标</td></tr>
+                <tr><td>retained</td><td>Map&lt;SessionId, SessionReference&gt;</td><td>画布打开期间的窗口引用</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>写入目标会话的文本：<code>来自会话「{title}」\n{lastAssistantText}</code>。</p>
+        </section>
+
+        <section id="flow">
+          <h2><span data-icon="flow" aria-hidden="true"></span>数据流程</h2>
+          <figure class="diagram-card" data-diagram>
+            <div class="diagram-output" tabindex="0" hidden></div>
+            <figcaption>点窗口选目标后，统一 queue 投递；失败不改双方正文</figcaption>
+            <details><summary>查看图源</summary><pre data-mermaid>sequenceDiagram
+  participant U as 使用者
+  participant P as CanvasPage
+  participant S as sessions
+  U->>P: 投递到其他会话
+  P->>P: picking
+  U->>P: 点另一个窗口
+  P->>P: confirm
+  U->>P: 开始执行
+  P->>S: prompt(prefix+text, queue)
+  alt accepted
+    P->>P: idle
+  else rejected
+    P->>P: failed
+  end
+</pre></details>
+          </figure>
+        </section>
+
+        <section id="modules">
+          <h2><span data-icon="module" aria-hidden="true"></span>模块抽象</h2>
+          <figure class="diagram-card" data-diagram>
+            <div class="diagram-output" tabindex="0" hidden></div>
+            <figcaption>包内模块与对外依赖</figcaption>
+            <details><summary>查看图源</summary><pre data-mermaid>classDiagram
+  class CanvasPage {
+    +phase
+    +deliver()
+    +openSession()
+  }
+  class projectCanvasGroups {
+    +projectCanvasGroups()
+  }
+  class lastCompletedAssistantText {
+    +lastCompletedAssistantText()
+  }
+  class deliverLastResponse {
+    +deliveryText()
+    +deliverLastResponse()
+  }
+  class SessionWindow {
+    +retain()
+    +render embedded chat
+  }
+  CanvasPage --> projectCanvasGroups
+  CanvasPage --> SessionWindow
+  CanvasPage --> lastCompletedAssistantText
+  CanvasPage --> deliverLastResponse
+</pre></details>
+          </figure>
+          <p>详细签名与审查问题见 <a href="./CODE_DESIGN.md">CODE_DESIGN.md</a>。</p>
+        </section>
+
+        <section id="files">
+          <h2><span data-icon="code" aria-hidden="true"></span>变更文件与核心代码</h2>
+          <pre class="language-diff"><code>+ packages/experimental/client-ui-session-canvas/**  新 Client 插件
+! scripts/experimental-package-policy.ts          命名例外
+! tsconfig.client.json / tsconfig.base.json       工程引用
+! packages/bundle/... cordis Client 行            可选安装
+</code></pre>
+          <p>投递核心（拟议）：</p>
+          <pre class="language-ts"><code>// 拟议代码：始终 queue，前缀写入普通 user 消息
+return target.prompt(
+  [{ type: 'text', text: `来自会话「${sourceTitle}」\n${lastResponse}` }],
+  'queue',
+  signal,
+)
+</code></pre>
+        </section>
+
+        <section id="tasks">
+          <h2><span data-icon="summary" aria-hidden="true"></span>方案小结与任务</h2>
+          <p>用一个 experimental 主面板插件组合现有会话与对话能力；投递不新开协议。实施按 T1 骨架入口 → T2 投影 → T3 窗口 → T4 选目标 → T5 投递 → T6 i18n → T7 文档 → T8 回归。</p>
+          <div class="gap-note">业务测试计划尚未编写；建议在实现前或并行补 AC-10–AC-18 的手工/GUI 用例。</div>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

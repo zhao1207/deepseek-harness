@@ -103,6 +103,7 @@
     { "path": "./packages/experimental/liveshare-protocol/tsconfig.client.json" },
     { "path": "./packages/experimental/liveshare/tsconfig.client.json" },
     { "path": "./packages/experimental/client-ui-sidechat/tsconfig.client.json" },
+    { "path": "./packages/experimental/client-ui-session-canvas" },
     { "path": "./packages/experimental/session-inspector" },
     { "path": "./packages/experimental/client-ui-forge/tsconfig.client.json" },
     { "path": "./packages/experimental/client-ui-im-connector/tsconfig.client.json" },

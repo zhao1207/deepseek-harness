@@ -1,0 +1,33 @@
+/* Detected from packages/client/ui-theme design-platform aliases and web base font stack. */
+:root,
+[data-theme="light"] {
+  --doc-brand: rgb(65, 118, 230);
+  --doc-brand-strong: rgb(15, 17, 21);
+  --doc-brand-soft: rgb(235, 238, 242);
+  --doc-bg: rgb(255, 255, 255);
+  --doc-surface: rgb(249, 250, 251);
+  --doc-surface-muted: rgb(245, 247, 250);
+  --doc-text: rgb(15, 17, 21);
+  --doc-text-secondary: rgb(97, 102, 107);
+  --doc-border: rgba(0, 0, 0, 0.1);
+  --doc-border-strong: rgba(0, 0, 0, 0.16);
+  --doc-danger: rgb(236, 19, 19);
+  --doc-radius: 8px;
+  --doc-radius-sm: 6px;
+  --doc-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+[data-theme="dark"] {
+  --doc-brand: rgb(65, 118, 230);
+  --doc-brand-strong: rgb(255, 255, 255);
+  --doc-brand-soft: rgb(44, 44, 46);
+  --doc-bg: rgb(15, 17, 21);
+  --doc-surface: rgb(27, 27, 28);
+  --doc-surface-muted: rgb(33, 33, 35);
+  --doc-text: rgb(245, 246, 247);
+  --doc-text-secondary: rgb(173, 178, 184);
+  --doc-border: rgba(255, 255, 255, 0.12);
+  --doc-border-strong: rgba(255, 255, 255, 0.2);
+  --doc-danger: rgb(242, 90, 90);
+}
