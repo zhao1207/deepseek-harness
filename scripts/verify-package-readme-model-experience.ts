@@ -159,6 +159,7 @@ const SENTENCE_MODEL_EXPERIENCE: Readonly<Record<string, SentenceContract>> = {
   'packages/experimental/inspector-profile': { kind: 'none', reason: 'The bundle mounts developer inspection plugins without contributing model context.' },
   'packages/experimental/session-inspector': { kind: 'none', reason: 'The conversation view entries add no model-facing input.' },
   'packages/experimental/client-ui-sidechat': { kind: 'none', reason: 'The side conversation is an ordinary Session fork opened in the Sidebar; the plugin adds no model-facing input.' },
+  'packages/experimental/client-ui-session-canvas': { kind: 'none', reason: 'The canvas delivers an ordinary user message into another Session; the plugin registers no tool, prompt section, or other model-facing surface.' },
   'packages/client/ui-slots': { kind: 'none', reason: 'Browser-side UI plugin layer; registers nothing model-facing.' },
   'packages/client/ui-file-drag': { kind: 'none', reason: 'Browser-side file transfers and transient feedback; registers nothing model-facing.' },
   'packages/client/ui-attachment': { kind: 'none', reason: 'Browser-side UI plugin layer; registers nothing model-facing.' },

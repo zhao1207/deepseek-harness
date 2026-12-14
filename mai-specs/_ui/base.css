@@ -1,0 +1,172 @@
+/* Prototype baseline. Values sampled from packages/client/ui-theme design-platform.css
+   and the plugin page column in packages/client/ui-plugin-manager. */
+
+:root {
+  --bg: rgb(255, 255, 255);
+  --text: rgb(15, 17, 21);
+  --text-secondary: rgb(97, 102, 107);
+  --text-tertiary: rgb(129, 133, 140);
+  --line: rgba(0, 0, 0, 0.1);
+  --line-strong: rgba(0, 0, 0, 0.16);
+  --surface: rgb(245, 247, 250);
+  --fill: rgb(250, 250, 250);
+  --primary: rgb(15, 17, 21);
+  --primary-text: rgb(255, 255, 255);
+  --info: rgb(65, 118, 230);
+  --danger: rgb(236, 19, 19);
+  --danger-bg: rgb(254, 242, 242);
+  --page: 960px;
+  --radius: 8px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font-family: inherit; color: inherit; }
+
+.proto-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 16px;
+  background: rgb(33, 33, 35);
+  color: rgb(225, 229, 238);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.proto-bar span { margin-right: 4px; }
+
+.proto-bar button {
+  border: 0;
+  border-radius: 4px;
+  padding: 4px 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.proto-bar button[aria-pressed="true"] { background: rgb(255, 255, 255); color: var(--text); }
+
+.page {
+  width: min(var(--page), calc(100% - 48px));
+  margin: 0 auto;
+  padding: 28px 0 48px;
+}
+
+.page h1 { margin: 0 0 24px; font-size: 20px; line-height: 28px; font-weight: 600; }
+
+.stack { display: flex; flex-direction: column; gap: 16px; }
+
+.field { display: flex; flex-direction: column; gap: 8px; }
+
+.field span, .panel h2, th {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
+.readonly, textarea, select {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.readonly { background: var(--fill); white-space: pre-wrap; }
+
+textarea { min-height: 88px; resize: vertical; }
+
+.row { display: flex; gap: 12px; align-items: center; }
+
+.actions { display: flex; gap: 8px; align-items: center; }
+
+button.primary, button.secondary {
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+button.primary { border: 0; background: var(--primary); color: var(--primary-text); }
+
+button.secondary { border: 1px solid var(--line-strong); background: var(--bg); }
+
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.hint { margin: 0; color: var(--text-secondary); font-size: 13px; line-height: 18px; }
+
+.panel {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+
+.panel h2 { margin: 0 0 12px; }
+
+table { width: 100%; border-collapse: collapse; }
+
+th, td {
+  vertical-align: top;
+  text-align: left;
+  padding: 8px 12px 8px 0;
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  white-space: pre-wrap;
+}
+
+th { color: var(--text-secondary); width: 7em; }
+
+.metrics { display: flex; gap: 24px; margin: 0; padding: 0; list-style: none; }
+
+.metrics strong { display: block; font-size: 13px; line-height: 18px; }
+
+.metrics span { color: var(--text-tertiary); font-size: 14px; line-height: 22px; }
+
+.dialog {
+  width: min(420px, 100%);
+  margin-top: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 16px;
+  background: var(--bg);
+}
+
+.dialog h2 { margin: 0 0 8px; font-size: 16px; line-height: 24px; }
+
+.dialog p { margin: 0 0 16px; font-size: 14px; line-height: 22px; }
+
+.error {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.empty {
+  padding: 48px 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 22px;
+}

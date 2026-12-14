@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>画布</title>
+  <link rel="stylesheet" href="../../../_ui/base.css">
+  <style>
+    body { background: rgb(245, 247, 250); min-width: 768px; }
+    .shell { display: flex; min-height: calc(100vh - 40px); }
+    .side {
+      width: 220px;
+      flex: none;
+      background: var(--bg);
+      border-right: 1px solid var(--line);
+      padding: 16px 12px;
+    }
+    .nav { display: flex; flex-direction: column; gap: 2px; margin-bottom: 16px; }
+    .nav button, .side-session {
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      text-align: left;
+      padding: 6px 8px;
+      font-size: 14px;
+      line-height: 20px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .nav button[aria-pressed="true"], .side-session[aria-current="true"] { background: rgb(241, 243, 245); }
+    .side-group { margin: 0 0 4px; padding: 0 8px; color: var(--text-secondary); font-size: 12px; line-height: 16px; }
+    .main { flex: 1; min-width: 0; padding: 28px 24px 48px; }
+    .main h1 { margin: 0 0 20px; font-size: 20px; line-height: 28px; }
+    .group { margin: 0 0 8px; font-size: 13px; line-height: 18px; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .window {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+    .window[data-source="true"] { border-color: rgb(65, 118, 230); }
+    .window[data-pickable="true"] { cursor: pointer; box-shadow: inset 0 0 0 1px rgb(65, 118, 230); }
+    .window header { display: flex; justify-content: space-between; gap: 8px; }
+    .window h2 {
+      margin: 0;
+      font-size: 14px;
+      line-height: 20px;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      font-weight: 600;
+    }
+    .window h2:hover { text-decoration: underline; }
+    .status { color: var(--text-secondary); font-size: 13px; line-height: 18px; }
+    .status.bad { color: var(--danger); }
+    .body {
+      max-height: 160px;
+      overflow: auto;
+      margin: 0;
+      font-size: 14px;
+      line-height: 22px;
+      white-space: pre-wrap;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px;
+      background: rgb(249, 250, 251);
+    }
+    .window .primary, .window .secondary { font-size: 13px; align-self: flex-start; }
+    .banner {
+      margin: 0 0 16px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgb(235, 238, 242);
+      font-size: 14px;
+      line-height: 22px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    body:not([data-state="conversation"]) .only-conversation,
+    body:not([data-state="canvas"]):not([data-state="picking"]):not([data-state="confirm"]):not([data-state="confirm-queue"]):not([data-state="delivering"]):not([data-state="delivered"]):not([data-state="queued"]):not([data-state="no-response"]):not([data-state="failed"]) .only-canvas,
+    body:not([data-state="picking"]) .only-picking,
+    body:not([data-state="confirm"]):not([data-state="confirm-queue"]) .only-confirm,
+    body:not([data-state="confirm-queue"]) .only-queue-copy,
+    body:not([data-state="confirm"]) .only-idle-copy,
+    body:not([data-state="delivering"]) .only-delivering,
+    body:not([data-state="delivered"]) .only-delivered,
+    body:not([data-state="queued"]) .only-queued,
+    body:not([data-state="no-response"]) .only-no-response,
+    body:not([data-state="failed"]) .only-failed,
+    body:not([data-state="empty"]) .only-empty,
+    body[data-state="no-response"] .only-has-response,
+    body[data-state="delivered"] .only-before,
+    body[data-state="queued"] .only-before { display: none; }
+    body[data-state="delivering"] .window .primary { opacity: 0.4; pointer-events: none; }
+  </style>
+</head>
+<body data-state="canvas">
+  <div class="proto-bar">
+    <span>静态演示，未接通会话；布局按 ≥768px</span>
+    <button type="button" data-set="conversation">会话界面</button>
+    <button type="button" data-set="canvas" aria-pressed="true">画布</button>
+    <button type="button" data-set="picking">选择目标</button>
+    <button type="button" data-set="confirm">确认空闲</button>
+    <button type="button" data-set="confirm-queue">确认排队</button>
+    <button type="button" data-set="delivering">投递中</button>
+    <button type="button" data-set="delivered">已交给目标</button>
+    <button type="button" data-set="queued">已排队</button>
+    <button type="button" data-set="no-response">没有最后响应</button>
+    <button type="button" data-set="failed">投递失败</button>
+    <button type="button" data-set="empty">没有会话</button>
+  </div>
+  <div class="shell">
+    <nav class="side" aria-label="侧栏">
+      <div class="nav">
+        <button type="button" id="nav-canvas" aria-pressed="true">画布</button>
+      </div>
+      <p class="side-group">支付接入</p>
+      <button type="button" class="side-session" data-open="错误码说明" aria-current="false">错误码说明</button>
+      <button type="button" class="side-session" data-open="超时重试" aria-current="false">超时重试</button>
+      <p class="side-group">结算对账</p>
+      <button type="button" class="side-session" data-open="日结差异" aria-current="false">日结差异</button>
+      <button type="button" class="side-session" data-open="权限确认" aria-current="false">权限确认</button>
+    </nav>
+    <main class="main">
+      <section class="only-conversation" aria-label="会话">
+        <h1 id="conversation-title">错误码说明</h1>
+        <p class="body">列出支付失败时要返回的错误码，每条含编码和说明。
+
+PAY_TIMEOUT：支付超时，可重试。
+PAY_DECLINED：银行拒绝，不可重试。</p>
+      </section>
+      <section class="only-canvas" aria-label="画布">
+        <h1>画布</h1>
+        <div class="banner only-picking">
+          <span>点另一个会话窗口作为目标</span>
+          <button class="secondary" type="button" data-set="canvas">取消选择</button>
+        </div>
+        <h2 class="group">支付接入</h2>
+        <div class="grid">
+          <article class="window" data-id="错误码说明" data-source="false">
+            <header>
+              <h2 data-open="错误码说明">错误码说明</h2>
+            </header>
+            <div class="body only-has-response">输入
+列出支付失败时要返回的错误码，每条含编码和说明。
+
+响应
+PAY_TIMEOUT：支付超时，可重试。
+PAY_DECLINED：银行拒绝，不可重试。</div>
+            <p class="hint only-no-response">当前回合还没有最后响应</p>
+            <button class="primary only-has-response" type="button" data-set="picking">投递到其他会话</button>
+            <button class="primary only-no-response" type="button" disabled>投递到其他会话</button>
+          </article>
+          <article class="window" data-id="超时重试" data-busy="true">
+            <header>
+              <h2 data-open="超时重试">超时重试</h2>
+              <span class="status">进行中</span>
+            </header>
+            <div class="body">输入
+为支付超时补一套可重试策略。
+
+响应
+正在列出可重试的错误码…</div>
+            <p class="hint">当前回合还没有最后响应</p>
+            <button class="primary" type="button" disabled>投递到其他会话</button>
+          </article>
+        </div>
+        <h2 class="group">结算对账</h2>
+        <div class="grid">
+          <article class="window" data-id="日结差异" data-target="true">
+            <header>
+              <h2 data-open="日结差异">日结差异</h2>
+              <span class="status bad only-before">运行出错</span>
+              <span class="status only-delivered">进行中</span>
+              <span class="status only-queued">已排队</span>
+            </header>
+            <div class="body only-before">输入
+核对 12 月 10 日的结算差异。
+
+响应
+结算文件缺少退款回执，任务停在读取回执。</div>
+            <div class="body only-delivered">输入
+来自会话「错误码说明」
+PAY_TIMEOUT：支付超时，可重试。
+PAY_DECLINED：银行拒绝，不可重试。
+
+响应
+正在根据这份错误码整理退款回执的补救步骤…</div>
+            <div class="body only-queued">输入
+核对 12 月 10 日的结算差异。
+
+响应
+结算文件缺少退款回执，任务停在读取回执。
+
+已排队
+来自会话「错误码说明」
+PAY_TIMEOUT：支付超时，可重试。
+PAY_DECLINED：银行拒绝，不可重试。</div>
+          </article>
+          <article class="window" data-id="权限确认" data-busy="true">
+            <header>
+              <h2 data-open="权限确认">权限确认</h2>
+              <span class="status">等待回答</span>
+            </header>
+            <div class="body">输入
+退款是否需要财务再确认？</div>
+            <button class="primary" type="button" disabled>投递到其他会话</button>
+          </article>
+        </div>
+        <section class="dialog only-confirm" role="dialog" aria-labelledby="confirm-title" aria-modal="true">
+          <h2 id="confirm-title">把最后响应交给这个会话</h2>
+          <p class="only-idle-copy">将把「错误码说明」当前回合的最后响应交给「日结差异」执行。来源会话内容保持不变。</p>
+          <p class="only-queue-copy">将把「错误码说明」当前回合的最后响应交给「日结差异」排队执行。来源会话内容保持不变。</p>
+          <div class="actions">
+            <button class="primary" type="button" id="confirm-start">开始执行</button>
+            <button class="secondary" type="button" data-set="picking">取消</button>
+          </div>
+        </section>
+        <p class="hint only-delivering">正在把最后响应交给「日结差异」…</p>
+        <p class="error only-failed">没能把最后响应交给「日结差异」</p>
+        <div class="actions only-failed">
+          <button class="secondary" type="button" data-set="picking">重新投递</button>
+        </div>
+      </section>
+      <section class="only-empty" aria-label="画布">
+        <h1>画布</h1>
+        <p class="empty">没有可显示的会话</p>
+      </section>
+    </main>
+  </div>
+  <script>
+    const buttons = document.querySelectorAll(".proto-bar [data-set], .only-canvas [data-set]")
+    const canvas = document.querySelector("#nav-canvas")
+    const sourceWindow = document.querySelector('[data-id="错误码说明"]')
+    const conversationTitle = document.querySelector("#conversation-title")
+    let pendingQueue = false
+    function show(state) {
+      document.body.dataset.state = state
+      for (const button of document.querySelectorAll(".proto-bar [data-set]")) {
+        button.setAttribute("aria-pressed", button.dataset.set === state ? "true" : "false")
+      }
+      const onConversation = state === "conversation"
+      canvas.setAttribute("aria-pressed", onConversation ? "false" : "true")
+      sourceWindow.dataset.source = ["picking", "confirm", "confirm-queue", "delivering", "failed"].includes(state) ? "true" : "false"
+      for (const win of document.querySelectorAll(".window[data-id]")) {
+        win.dataset.pickable = state === "picking" && win.dataset.id !== "错误码说明" ? "true" : "false"
+      }
+      for (const row of document.querySelectorAll(".side-session")) {
+        row.setAttribute("aria-current", onConversation && row.dataset.open === conversationTitle.textContent ? "true" : "false")
+      }
+    }
+    function openSession(title) {
+      conversationTitle.textContent = title
+      show("conversation")
+    }
+    for (const button of buttons) {
+      button.addEventListener("click", event => {
+        event.stopPropagation()
+        if (button.dataset.set === "confirm-queue") pendingQueue = true
+        if (button.dataset.set === "confirm") pendingQueue = false
+        show(button.dataset.set)
+      })
+    }
+    canvas.addEventListener("click", () => show("canvas"))
+    for (const opener of document.querySelectorAll("[data-open]")) {
+      opener.addEventListener("click", event => {
+        event.stopPropagation()
+        openSession(opener.dataset.open)
+      })
+    }
+    document.querySelector('[data-id="日结差异"]').addEventListener("click", () => {
+      if (document.body.dataset.state !== "picking") return
+      pendingQueue = false
+      show("confirm")
+    })
+    document.querySelector('[data-id="超时重试"]').addEventListener("click", () => {
+      if (document.body.dataset.state !== "picking") return
+      pendingQueue = true
+      show("confirm-queue")
+    })
+    document.querySelector('[data-id="权限确认"]').addEventListener("click", () => {
+      if (document.body.dataset.state !== "picking") return
+      pendingQueue = true
+      show("confirm-queue")
+    })
+    document.querySelector("#confirm-start").addEventListener("click", () => {
+      const queue = pendingQueue || document.body.dataset.state === "confirm-queue"
+      show("delivering")
+      window.setTimeout(() => show(queue ? "queued" : "delivered"), 500)
+    })
+    show("canvas")
+  </script>
+</body>
+</html>
