@@ -104,6 +104,10 @@ export function CanvasPage({
   const [lastError, setLastError] = useState<string | null>(null)
   const [queuedTarget, setQueuedTarget] = useState<SessionId | null>(null)
   const delivering = useRef(false)
+  const phaseRef = useRef(phase)
+  phaseRef.current = phase
+  const sourceRef = useRef(sourceId)
+  sourceRef.current = sourceId
 
   const sourceTitle = sourceId === null
     ? ''
@@ -122,23 +126,20 @@ export function CanvasPage({
   }, [])
 
   const onStartDeliver = useCallback((sessionId: SessionId, lastResponse: string): void => {
-    setPhase((current) => {
-      if (current === 'delivering') return current
-      return 'picking'
-    })
+    if (delivering.current || phaseRef.current === 'delivering') return
     setSourceId(sessionId)
     setPendingText(lastResponse)
     setTargetId(null)
     setLastError(null)
+    setPhase('picking')
   }, [])
 
   const onPick = useCallback((sessionId: SessionId): void => {
-    setSourceId((source) => {
-      if (source === null || sessionId === source) return source
-      setTargetId(sessionId)
-      setPhase('confirm')
-      return source
-    })
+    if (phaseRef.current !== 'picking') return
+    const source = sourceRef.current
+    if (source === null || sessionId === source) return
+    setTargetId(sessionId)
+    setPhase('confirm')
   }, [])
 
   const onConfirm = useCallback(async (): Promise<void> => {
