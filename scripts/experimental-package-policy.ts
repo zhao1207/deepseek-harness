@@ -54,7 +54,6 @@ export const EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS: Readonly<Record<string, strin
   'packages/experimental/client-ui-sidechat': '@deepseek-ai/dsh-client-ui-sidechat',
   'packages/experimental/client-ui-session-canvas': '@deepseek-ai/dsh-client-ui-session-canvas',
   'packages/experimental/llm-mock': '@deepseek-ai/dsh-llm-mock',
-  'packages/experimental/media-generation': '@deepseek-ai/dsh-media-generation',
 } satisfies Record<`packages/experimental/${string}`, `@deepseek-ai/dsh-${string}`>
 
 /** Legacy npm namespace, allowed only in `LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES`. */
