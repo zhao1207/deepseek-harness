@@ -66,7 +66,7 @@ const GENERATE_MEDIA_DESCRIPTION =
 export default class MediaGeneration extends Service {
   static inject = ['tools', 'workingDirectory']
 
-  static Config: z<Config> = z.object({
+  static Config = z.object({
     defaultMode: z.union(['text-to-image', 'text-to-video', 'image-to-video'] as const).default('text-to-image'),
     outputDirectory: z.transform(z.string(), requireOutputDirectory).default('media-generation'),
     maxPromptChars: z.natural().min(1).max(100_000).default(4_000),
