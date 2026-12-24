@@ -1,0 +1,4 @@
+# Opt-in media generation: Host plugin row after the shipped Web or headless layers.
+- insert:
+    - id: media-generation
+      name: '@deepseek-ai/dsh-media-generation'

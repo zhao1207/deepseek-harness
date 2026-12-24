@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Media generation",
+    "description": "Generate reference PNG and GIF files from a prompt, using a named image or video mode."
+  }
+}

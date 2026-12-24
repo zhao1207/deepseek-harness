@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Generación de medios",
+    "description": "Genera archivos PNG y GIF de referencia a partir de un prompt, con un modo de imagen o vídeo con nombre."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Génération de médias",
+    "description": "Génère des fichiers PNG et GIF de référence à partir d’une invite, selon un mode image ou vidéo nommé."
+  }
+}

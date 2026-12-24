@@ -3396,6 +3396,42 @@ export interface McpManagedServerEntry {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-mcp-manager -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-media-generation -->
+<a id="deepseek-aidsh-media-generation"></a>
+
+## `@deepseek-ai/dsh-media-generation`
+
+- `inject`: `tools` · `workingDirectory`
+- `source`: [`packages/experimental/media-generation/src/index.ts:30`](../packages/experimental/media-generation/src/index.ts)
+
+```ts config-catalog
+/** Deployment sizes, prompt limit, default mode, and output directory. */
+export interface Config {
+  /** Mode used when the tool omits `mode`. */
+  defaultMode: MediaModeId
+  /** Directory under the Session working directory that receives generated files. */
+  outputDirectory: string
+  /** Maximum UTF-16 code units in one prompt. */
+  maxPromptChars: number
+  /** PNG width in pixels. */
+  imageWidth: number
+  /** PNG height in pixels. */
+  imageHeight: number
+  /** GIF width in pixels. */
+  videoWidth: number
+  /** GIF height in pixels. */
+  videoHeight: number
+  /** Number of GIF frames. */
+  videoFrameCount: number
+  /** Hundredths of a second between GIF frames. */
+  videoDelayCs: number
+}
+
+/** Named generation mode a caller selects. */
+export type MediaModeId = 'text-to-image' | 'text-to-video' | 'image-to-video'
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-media-generation -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-message-feedback -->
 <a id="deepseek-aidsh-message-feedback"></a>
 
@@ -6402,6 +6438,7 @@ export interface Config {
 | `@deepseek-ai/dsh-client-ui-schedule` | — | [`packages/client/ui-schedule/src/index.ts`](../packages/client/ui-schedule/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-secret-mask` | — | [`packages/client/ui-secret-mask/src/index.ts`](../packages/client/ui-secret-mask/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-session` | — | [`packages/client/ui-session/src/index.ts`](../packages/client/ui-session/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-session-canvas` | — | [`packages/experimental/client-ui-session-canvas/src/index.ts`](../packages/experimental/client-ui-session-canvas/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-session-panel` | — | [`packages/client/ui-session-panel/src/index.ts`](../packages/client/ui-session-panel/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-session-status` | `remoteAccess` · `sessions` · `sessionPersistence` · `typert` | [`packages/client/ui-session-status/src/index.ts`](../packages/client/ui-session-status/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings` | — | [`packages/client/ui-settings/src/index.ts`](../packages/client/ui-settings/src/index.ts) |

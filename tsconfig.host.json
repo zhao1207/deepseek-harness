@@ -608,6 +608,7 @@
     { "path": "./packages/llm/llm-deepseek-account" },
     { "path": "./packages/llm/llm-pi-ai" },
     { "path": "./packages/experimental/llm-mock" },
+    { "path": "./packages/experimental/media-generation" },
     { "path": "./packages/shell/bash-local" },
     { "path": "./packages/shell/shell-env" },
     { "path": "./packages/shell/pwsh-local" },
